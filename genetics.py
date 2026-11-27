@@ -29,7 +29,6 @@ rule_table_blueprint = {
         (D, D, D, D): None,
     }
 game = start.game()
-cooperate, defect = 0, 1
 
 def encode_to_rule_table(game):
     # (last_A, last_B, lastlast_A, lastlast_B)
