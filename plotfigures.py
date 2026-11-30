@@ -1,0 +1,29 @@
+from genetics_experiment_GUI import Genetic_Sim
+import matplotlib.pyplot as plt
+
+
+
+if __name__ == "__main__":
+    # figures genetics experiment
+    sim = Genetic_Sim()
+
+    # example plot from document
+    sim.generations = 100
+    sim.measurements = 1
+    sim.mutation_rate_lo = 0.02
+    sim.mutation_rate_hi = 0.3
+    sim.mutation_rate_steps = 1
+    sim.reset()
+    while not sim.step():
+        pass
+    sim.save_generation_plot("example.png")
+
+    sim.generations = 200
+    sim.measurements = 25
+    sim.mutation_rate_lo = 0.0
+    sim.mutation_rate_hi = 0.5
+    sim.mutation_rate_steps = 25
+    sim.reset()
+    while not sim.step():
+        pass
+    sim.save_generation_plot("generations.png")
