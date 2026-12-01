@@ -1,8 +1,5 @@
-import matplotlib.pyplot as plt
-import numpy as np
-from genetics_experiment_GUI import Genetic_Sim
 from experiment_GUI import TournamentSim
-from start import game
+from genetics_experiment_GUI import Genetic_Sim
 
 if __name__ == "__main__":
     # figures for own strategies tournament
