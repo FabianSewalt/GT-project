@@ -1,8 +1,10 @@
-import numpy as np
-from pyics import GUI, Model
-from start import game
 import random
 
+import numpy as np
+from pyics import GUI, Model
+from start import cooperate, defect, game
+
+C, D = cooperate, defect
 
 class TournamentSim(Model):
     def __init__(self):
@@ -70,41 +72,47 @@ class TournamentSim(Model):
         plt.title(f"round {self.t} / {self.rounds}")
         plt.tight_layout()
 
-    def plot_stategy_scores_per_round(self):
-        # code that plots game length on x-axis, average points per game for strategy x when playing against all other strategies on y-axis (for every strategy)
+    def plot_stategy_scores_per_round(self, genetic_strat=None):
         import matplotlib.pyplot as plt
 
-        all_strats = game().all_strats_list()
+        random.seed(self.random_seed)
+
+        # name and strategy that the game plays, for the hand-made ones these are the same
+        strategies = {name: name for name in game().all_strats_list()}
+        if genetic_strat is not None:
+            strategies['genetic_strategy'] = genetic_strat
+        names = list(strategies)
+
+        if self.self_play:
+            n_opponents = len(names)
+        else:
+            n_opponents = len(names) - 1
 
         game_lengths = np.arange(1, 300, 1)
-
-        # results[strat] = list of total points, one entry per game length
-        results = {strat: [] for strat in all_strats}
+        results = {name: [] for name in names}
 
         for game_len in game_lengths:
-            points_dict = {}
-            for strat in all_strats:
-                points_dict[strat] = 0
-            for i, stratA in enumerate(all_strats):
-                for j, stratB in enumerate(all_strats):
-                    # playing every strat against every other strat once (and itself if self play is true)
+            points_dict = {name: 0 for name in names}
+            for i, nameA in enumerate(names):
+                for j, nameB in enumerate(names):
                     if i > j or (i == j and self.self_play):
                         match = game()
-                        match.set_playerA_strategy(stratA)
-                        match.set_playerB_strategy(stratB)
+                        match.set_playerA_strategy(strategies[nameA])
+                        match.set_playerB_strategy(strategies[nameB])
+        
                         for x in range(game_len):
                             match.do_one_game()
-                        
+
                         Apoints, Bpoints = match.get_points()
-                        points_dict[stratA] += Apoints
-                        points_dict[stratB] += Bpoints
+                        points_dict[nameA] += Apoints
+                        if i != j:
+                            points_dict[nameB] += Bpoints
 
-            for strat in all_strats:
-                # we divide by (len(all_strats)-1)*game_len to get the average number of points a strategy earns per game
-                results[strat].append(points_dict[strat] / ((len(all_strats)-1)*game_len))
+            for name in names:
+                results[name].append(points_dict[name] / (n_opponents * game_len))
 
-        for strat in all_strats:
-            plt.plot(game_lengths, results[strat], label=strat)
+        for name in names:
+            plt.plot(game_lengths, results[name], label=name)
         plt.xlabel("game length (rounds)")
         plt.ylabel("average points per round")
         plt.legend(fontsize=7)
@@ -113,6 +121,31 @@ class TournamentSim(Model):
 
 if __name__ == "__main__":
     sim = TournamentSim()
-    sim.plot_stategy_scores_per_round()
+    genetic_strat = {
+    # (self t-1, other t-1, self t-2, other t-2): move at t
+    (None, None, None, None): C,
+    (C, C, None, None):       C,
+    (C, D, None, None):       C,
+    (D, C, None, None):       C,
+    (D, D, None, None):       D,
+    (C, C, C, C):             D,
+    (C, C, C, D):             D,
+    (C, C, D, C):             D,
+    (C, C, D, D):             C,
+    (C, D, C, C):             C,
+    (C, D, C, D):             C,
+    (C, D, D, C):             C,
+    (C, D, D, D):             D,
+    (D, C, C, C):             D,
+    (D, C, C, D):             D,
+    (D, C, D, C):             D,
+    (D, C, D, D):             C,
+    (D, D, C, C):             D,
+    (D, D, C, D):             C,
+    (D, D, D, C):             D,
+    (D, D, D, D):             C,
+}
+
+    sim.plot_stategy_scores_per_round(genetic_strat)
     cx = GUI(sim)
     cx.start()
