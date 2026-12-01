@@ -1,9 +1,17 @@
-from genetics_experiment_GUI import Genetic_Sim
 import matplotlib.pyplot as plt
-
-
+import numpy as np
+from genetics_experiment_GUI import Genetic_Sim
+from experiment_GUI import TournamentSim
+from start import game
 
 if __name__ == "__main__":
+    # figures for own strategies tournament
+    sim = TournamentSim()
+    sim.rounds = 200
+    sim.self_play = True
+    sim.random_seed = 1
+    sim.plot_stategy_scores_per_round()
+
     # figures genetics experiment
     sim = Genetic_Sim()
 

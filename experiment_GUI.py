@@ -1,5 +1,8 @@
-from pyics import Model, GUI
+import numpy as np
+from pyics import GUI, Model
 from start import game
+import random
+
 
 class TournamentSim(Model):
     def __init__(self):
@@ -7,6 +10,7 @@ class TournamentSim(Model):
 
         self.make_param("rounds", 200)
         self.make_param("self_play", True)
+        self.make_param("random_seed", 1)
 
     def reset(self):
         self.t = 0 # rounds played so far
@@ -19,6 +23,7 @@ class TournamentSim(Model):
                     match = game()
                     match.set_playerA_strategy(strat_A)
                     match.set_playerB_strategy(strat_B)
+                    match.set_random_seed(self.random_seed)
                     self.matches.append(match)
 
     def step(self):
@@ -65,8 +70,49 @@ class TournamentSim(Model):
         plt.title(f"round {self.t} / {self.rounds}")
         plt.tight_layout()
 
+    def plot_stategy_scores_per_round(self):
+        # code that plots game length on x-axis, average points per game for strategy x when playing against all other strategies on y-axis (for every strategy)
+        import matplotlib.pyplot as plt
+
+        all_strats = game().all_strats_list()
+
+        game_lengths = np.arange(1, 300, 1)
+
+        # results[strat] = list of total points, one entry per game length
+        results = {strat: [] for strat in all_strats}
+
+        for game_len in game_lengths:
+            points_dict = {}
+            for strat in all_strats:
+                points_dict[strat] = 0
+            for i, stratA in enumerate(all_strats):
+                for j, stratB in enumerate(all_strats):
+                    # playing every strat against every other strat once (and itself if self play is true)
+                    if i > j or (i == j and self.self_play):
+                        match = game()
+                        match.set_playerA_strategy(stratA)
+                        match.set_playerB_strategy(stratB)
+                        for x in range(game_len):
+                            match.do_one_game()
+                        
+                        Apoints, Bpoints = match.get_points()
+                        points_dict[stratA] += Apoints
+                        points_dict[stratB] += Bpoints
+
+            for strat in all_strats:
+                # we divide by (len(all_strats)-1)*game_len to get the average number of points a strategy earns per game
+                results[strat].append(points_dict[strat] / ((len(all_strats)-1)*game_len))
+
+        for strat in all_strats:
+            plt.plot(game_lengths, results[strat], label=strat)
+        plt.xlabel("game length (rounds)")
+        plt.ylabel("average points per round")
+        plt.legend(fontsize=7)
+        plt.show()
+
 
 if __name__ == "__main__":
     sim = TournamentSim()
+    sim.plot_stategy_scores_per_round()
     cx = GUI(sim)
     cx.start()

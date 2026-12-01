@@ -90,7 +90,12 @@ class game:
         self.pointsB = 0
         self.bias = {}
         self.sine_bias = {}
-        
+        self.random_seed = None
+
+
+    def set_random_seed(self, input):
+        self.random_seed = input
+        random.seed(self.random_seed)
 
     def do_one_game(self):
         """performs one game where player A plays against player B. 
