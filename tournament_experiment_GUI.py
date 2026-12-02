@@ -123,31 +123,5 @@ class TournamentSim(Model):
 
 if __name__ == "__main__":
     sim = TournamentSim()
-    genetic_strat = {
-    # (self t-1, other t-1, self t-2, other t-2): move at t
-    (None, None, None, None): C,
-    (C, C, None, None):       C,
-    (C, D, None, None):       C,
-    (D, C, None, None):       C,
-    (D, D, None, None):       D,
-    (C, C, C, C):             D,
-    (C, C, C, D):             D,
-    (C, C, D, C):             D,
-    (C, C, D, D):             C,
-    (C, D, C, C):             C,
-    (C, D, C, D):             C,
-    (C, D, D, C):             C,
-    (C, D, D, D):             D,
-    (D, C, C, C):             D,
-    (D, C, C, D):             D,
-    (D, C, D, C):             D,
-    (D, C, D, D):             C,
-    (D, D, C, C):             D,
-    (D, D, C, D):             C,
-    (D, D, D, C):             D,
-    (D, D, D, D):             C,
-}
-
-    sim.plot_stategy_scores_per_round(genetic_strat)
     cx = GUI(sim)
     cx.start()
