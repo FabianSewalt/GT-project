@@ -31,10 +31,12 @@ rule_table_blueprint = {
 game = start.game()
 
 def encode_to_rule_table(game):
+    """Function that encodes all strategies fit for the genetic algorithm to rule tables
+    This means all strategies excluding strategies based on points or randomness."""
     # (last_A, last_B, lastlast_A, lastlast_B)
     rule_table_dict = {}
     for strategy in game.all_strats_list():
-        if not "random" in strategy:
+        if not "random" in strategy and not "point" in strategy:
             rule_table_dict[strategy] = rule_table_blueprint.copy()
             for input_table in rule_table_blueprint:
                 game.game_history[-1][0] = input_table[0]
@@ -44,12 +46,12 @@ def encode_to_rule_table(game):
                 rule_table_dict[strategy][input_table] = game.output_from_strategy(strategy, "A")
     return rule_table_dict
 
-def find_fittest_relative(game, rule_table, steps=200):
+def find_fittest_strategy(game, rule_table, steps=200):
+    """Finds the 4 fittest strategy of all original proposed rule tables"""
     point_dict = {}
     for rule in rule_table:
         point_dict[rule] = 0
     i = 0
-    n_rules = len(rule_table)
     for rule_A in rule_table:
         j = 0
         for rule_B in rule_table:
@@ -69,23 +71,21 @@ def find_fittest_relative(game, rule_table, steps=200):
             j += 1
         i += 1
     fittest = []
-    scores = []
     i = 1
     for key in sorted(point_dict, key=point_dict.get):
         if i > len(rule_table) - 4:
             fittest.append(key)
-            # normalize scores to an average
-            scores.append(point_dict[key]/(n_rules * steps))
         i += 1
-    return fittest, scores
+    return fittest
 
 def find_fittest_original(game, rule_table, steps=200):   
+    """Finds the fittest strategy of all current-generation rule tables in a tournament 
+    against the original strategies. Score normalized by amount of original strategies."""
     point_dict = {}
     for rule in rule_table:
         point_dict[rule] = 0
-    steps = 200
-    n_rules = len(rule_table) 
     original_rule_table = encode_to_rule_table(game)
+    n_rules = len(original_rule_table)
     for i, rule_A in enumerate(rule_table):
         for j, rule_B in enumerate(original_rule_table):
             # X_1 is last step, X_2 is two steps ago
@@ -111,6 +111,8 @@ def find_fittest_original(game, rule_table, steps=200):
     return fittest, scores
 
 def crossover(fittest, rule_table, gen):
+    """Genetically combine all rule tables that were fittest in the current generation and also keep
+    those fittest rule tables as they are since it might be the best."""
     new_rule_table = {}
     child = 0
 
@@ -123,7 +125,7 @@ def crossover(fittest, rule_table, gen):
                 new_rule_table_1 = rule_table_blueprint.copy()
                 new_rule_table_2 = rule_table_blueprint.copy()
                 # Take a random selection from rule table 1 and the other rules from rule table 2
-                rule1_rules = random.sample(range(len(rule_table[rule1])), random.randint(0, len(rule_table_blueprint)//2))
+                rule1_rules = random.sample(range(len(rule_table[rule1])), random.randint(0, len(rule_table_blueprint)))
                 for k, (a, b, c, d) in enumerate(rule_table_blueprint):
                     if k in rule1_rules:
                         new_rule_table_1[(a, b, c, d)] = rule_table[rule1][(a, b, c, d)]
@@ -137,6 +139,8 @@ def crossover(fittest, rule_table, gen):
     return new_rule_table
 
 def mutation(rule_table, mutation_rate = 0.01):
+    """Mutate all child rule tables, with a *mutation_rate* probability of each row
+    mutating."""
     mutations = 0
     for rule in rule_table:
         for k, (a, b, c, d) in enumerate(rule_table[rule]):

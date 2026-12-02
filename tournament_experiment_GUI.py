@@ -116,6 +116,8 @@ class TournamentSim(Model):
         plt.xlabel("game length (rounds)")
         plt.ylabel("average points per round")
         plt.legend(fontsize=7)
+        if genetic_strat:
+            plt.savefig("tournament with evolved strategy.png")
         plt.show()
 
 
